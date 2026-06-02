@@ -1,0 +1,143 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Represents a user registered on the TalentAI platform",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Equal to the Auth User UID" },
+        "email": { "type": "string", "format": "email", "description": "Email address of the user" },
+        "name": { "type": "string", "description": "Display name" },
+        "role": { "type": "string", "enum": ["candidate", "recruiter", "admin"] },
+        "suspended": { "type": "boolean" },
+        "verifiedRecruiter": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "email", "name", "role", "createdAt"]
+    },
+    "Profile": {
+      "title": "Candidate Profile",
+      "description": "Rich professional profile for candidates",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "skills": { "type": "array" },
+        "experience": { "type": "array" },
+        "education": { "type": "array" },
+        "portfolioUrl": { "type": "string" },
+        "resumeUrl": { "type": "string" },
+        "resumeName": { "type": "string" },
+        "atsScore": { "type": "number" },
+        "aiInsights": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "createdAt"]
+    },
+    "Job": {
+      "title": "Job Listing",
+      "description": "A job posted on the site",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "company": { "type": "string" },
+        "location": { "type": "string" },
+        "type": { "type": "string", "enum": ["full-time", "part-time", "contract"] },
+        "commitment": { "type": "string", "enum": ["remote", "hybrid", "on-site"] },
+        "salaryMin": { "type": "number" },
+        "salaryMax": { "type": "number" },
+        "skillsRequired": { "type": "array" },
+        "recruiterId": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected", "paused"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "company", "type", "commitment", "recruiterId", "status", "createdAt"]
+    },
+    "Application": {
+      "title": "Job Application",
+      "description": "Submission for a job by a candidate",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "jobId": { "type": "string" },
+        "candidateId": { "type": "string" },
+        "status": { "type": "string", "enum": ["applied", "screening", "interview", "offer", "rejected"] },
+        "resumeUrl": { "type": "string" },
+        "resumeName": { "type": "string" },
+        "atsScore": { "type": "number" },
+        "matchScore": { "type": "number" },
+        "matchingDetails": { "type": "object" },
+        "coverLetter": { "type": "string" },
+        "interviewQuestions": { "type": "array" },
+        "notes": { "type": "string" },
+        "feedback": { "type": "string" },
+        "tags": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["jobId", "candidateId", "status", "createdAt"]
+    },
+    "Message": {
+      "title": "Chat Message",
+      "description": "A message between recruiter and candidate",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "chatId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "receiverId": { "type": "string" },
+        "text": { "type": "string" },
+        "fileUrl": { "type": "string" },
+        "fileName": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["chatId", "senderId", "receiverId", "text", "read", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User notification alerts",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "type": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "body", "type", "read", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User account configurations"
+    },
+    "/profiles/{profileId}": {
+      "schema": { "$ref": "#/entities/Profile" },
+      "description": "Candidate resumes and professional details"
+    },
+    "/jobs/{jobId}": {
+      "schema": { "$ref": "#/entities/Job" },
+      "description": "Job list posted by recruiters"
+    },
+    "/applications/{applicationId}": {
+      "schema": { "$ref": "#/entities/Application" },
+      "description": "Applications submitted to jobs"
+    },
+    "/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Chat communications between candidates and recruiters"
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User inbox notifications for real-time updates"
+    }
+  }
+}

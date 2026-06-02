@@ -1,0 +1,6 @@
+{
+  "name": "Enterprise Talent Recruitment Suite",
+  "description": "An enterprise-grade talent acquisition and premium recruitment pipeline manager connecting candidates with elite agencies under strict access control and real-time syncing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
