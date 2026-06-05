@@ -4,10 +4,14 @@ import { createServer as createViteServer } from "vite";
 import { GoogleGenAI, Type } from "@google/genai";
 import dotenv from "dotenv";
 
+// Load .env.local first (highest priority), then .env
+dotenv.config({ path: ".env.local" });
 dotenv.config();
 
 const app = express();
 const PORT = 3000;
+
+app.use(express.json({ limit: "25mb" }));
 
 // Initialize GoogleGenAI SDK on the server with recommended options & User-Agent (lazy loaded)
 let aiInstance: GoogleGenAI | null = null;
@@ -440,6 +444,23 @@ app.post("/api/ai/moderate", async (req, res) => {
 async function startServer() {
   if (process.env.NODE_ENV !== "production") {
     console.log("Setting up Express with Vite Development Server Middleware...");
+    // Mount chat handler early so Vite middleware won't interfere with /api/ai/chat
+    try {
+      const chatModEarly = await import('./api/ai/chat.ts');
+      if (chatModEarly && typeof chatModEarly.default === 'function') {
+        app.post('/api/ai/chat', async (req, res) => {
+          try {
+            await chatModEarly.default(req, res);
+          } catch (err) {
+            console.error('Local chat handler error (early mount):', err);
+            res.status(500).json({ error: 'Local chat handler failed.' });
+          }
+        });
+        console.log('Mounted local /api/ai/chat (early) from ./api/ai/chat.ts');
+      }
+    } catch (e) {
+      // ignore if not present
+    }
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: "spa",
@@ -452,6 +473,25 @@ async function startServer() {
     app.get("*", (req, res) => {
       res.sendFile(path.join(distPath, "index.html"));
     });
+  }
+
+  // Attempt to mount local serverless-style handlers for easier local testing
+  try {
+    const chatMod = await import('./api/ai/chat.ts');
+    if (chatMod && typeof chatMod.default === 'function') {
+      app.post('/api/ai/chat', async (req, res) => {
+        try {
+          // Delegate to the serverless handler signature (req, res)
+          await chatMod.default(req, res);
+        } catch (err) {
+          console.error('Local chat handler error:', err);
+          res.status(500).json({ error: 'Local chat handler failed.' });
+        }
+      });
+      console.log('Mounted local /api/ai/chat from ./api/ai/chat.ts');
+    }
+  } catch (e) {
+    console.log('No local ./api/ai/chat.ts handler found or failed to load.');
   }
 
   app.listen(PORT, "0.0.0.0", () => {

@@ -661,28 +661,32 @@ export default function CandidateDashboard({ user }: CandidateDashboardProps) {
     if (!terminalPrompt.trim()) return;
     const usrText = terminalPrompt.trim();
     setTerminalPrompt("");
-    setTerminalLogs((prev: TerminalLogEntry[]) => [...prev, { sender: "user", data: usrText }]);
+    // Build a stable history that includes the new user message immediately
+    const newLogs = [...terminalLogs.slice(-10), { sender: "user", data: usrText }];
+    setTerminalLogs(newLogs);
     setIsCoachThinking(true);
 
     try {
-      const response = await fetch("/api/ai/cover-letter", { // Use general LLM completion endpoints
+      const payload = { message: usrText, history: newLogs, jobs: jobs.slice(0, 30) };
+
+      const response = await fetch("/api/ai/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          jobTitle: "Career Discussion",
-          company: "TalentPulse Advisory",
-          description: usrText,
-          candidateName: user.displayName || user.email,
-          candidateTitle: profTitle,
-          skills: skills
-        }),
+        body: JSON.stringify(payload),
       });
 
-      if (!response.ok) throw new Error("Advisory connection errored.");
-      const data = await response.json();
-      setTerminalLogs((prev: TerminalLogEntry[]) => [...prev, { sender: "ai", data: data.coverLetter || "I recommend practicing dynamic coding and expanding cloud metrics on your profile!" }]);
-    } catch (err) {
-      setTerminalLogs((prev: TerminalLogEntry[]) => [...prev, { sender: "ai", data: "I hear you. To excel in the current landscape, focus heavily on mastering scalable TypeScript architectures, database rules, and showcasing quantifiable achievements." }]);
+      if (!response.ok) {
+        let bodyText = await response.text().catch(() => "");
+        throw new Error(`Advisory connection errored. ${response.status} ${bodyText}`);
+      }
+
+      const data = await response.json().catch(() => null);
+      const reply = data?.reply || "Sorry, I couldn't generate a response.";
+      setTerminalLogs((prev: TerminalLogEntry[]) => [...prev, { sender: "ai", data: reply }]);
+    } catch (err: any) {
+      console.error("Coach send error:", err);
+      const msg = err?.message || "AI service unavailable. Please try again shortly.";
+      setTerminalLogs((prev: TerminalLogEntry[]) => [...prev, { sender: "ai", data: msg }]);
     } finally {
       setIsCoachThinking(false);
     }
@@ -2417,7 +2421,7 @@ export default function CandidateDashboard({ user }: CandidateDashboardProps) {
                   onChange={(e) => setTerminalPrompt(e.target.value)}
                   onKeyDown={(e) => { if (e.key === "Enter") handleSendCoachMessage(); }}
                   placeholder="Ask about resume keywords, interview tips, or pitch custom templates..."
-                  className="flex-1 bg-slate-950 text-slate-250 border border-slate-800 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-indigo-500 placeholder-slate-500"
+                  className="flex-1 bg-slate-950 text-white border border-slate-800 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-indigo-500 placeholder-slate-300"
                 />
                 <button 
                   onClick={handleSendCoachMessage}

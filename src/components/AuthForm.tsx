@@ -28,7 +28,7 @@ import {
 interface AuthFormProps {
   onSuccess?: (account: UserAccount) => void;
   defaultMode?: "login" | "signup" | "forgot";
-  defaultRole?: "candidate" | "recruiter";
+  defaultRole?: "candidate";
 }
 
 export default function AuthForm({ onSuccess, defaultMode = "login", defaultRole = "candidate" }: AuthFormProps) {
@@ -39,7 +39,7 @@ export default function AuthForm({ onSuccess, defaultMode = "login", defaultRole
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [name, setName] = useState("");
-  const [role, setRole] = useState<"candidate" | "recruiter">(defaultRole);
+  const [role] = useState<"candidate">(defaultRole);
   const [rememberMe, setRememberMe] = useState(true);
 
   // States
@@ -118,7 +118,7 @@ export default function AuthForm({ onSuccess, defaultMode = "login", defaultRole
           email: user.email || email,
           role: role,
           suspended: false,
-          ...(role === "recruiter" ? { verifiedRecruiter: false } : {}),
+          
           createdAt: new Date().toISOString()
         };
 
@@ -297,18 +297,7 @@ export default function AuthForm({ onSuccess, defaultMode = "login", defaultRole
                   <span className="block text-[10px] text-slate-500 mt-0.5">Find jobs & apply</span>
                 </button>
 
-                <button
-                  type="button"
-                  onClick={() => setRole("recruiter")}
-                  className={`p-3 rounded-xl border text-left transition ${
-                    role === "recruiter"
-                      ? "border-emerald-600 bg-emerald-50/40 text-emerald-900"
-                      : "border-slate-200 bg-white hover:border-slate-355 text-slate-600"
-                  }`}
-                >
-                  <span className="block font-bold text-xs">Recruiter</span>
-                  <span className="block text-[10px] text-slate-500 mt-0.5">Post jobs & hire</span>
-                </button>
+                {/* Recruiter option removed — platform supports Candidates only */}
               </div>
             </div>
           )}

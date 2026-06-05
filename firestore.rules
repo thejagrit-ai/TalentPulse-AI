@@ -50,7 +50,7 @@ service cloud.firestore {
              data.id == request.auth.uid &&
              data.email is string && data.email.size() <= 200 &&
              data.name is string && data.name.size() <= 200 &&
-             data.role in ['candidate', 'recruiter', 'admin'] &&
+             data.role in ['candidate', 'admin'] &&
              data.suspended is bool;
     }
 
@@ -61,13 +61,12 @@ service cloud.firestore {
     }
 
     function isValidJob(data) {
-      return data.keys().hasAll(['title', 'company', 'type', 'commitment', 'recruiterId', 'status', 'createdAt']) &&
+      return data.keys().hasAll(['title', 'company', 'type', 'commitment', 'status', 'createdAt']) &&
              data.keys().size() <= 15 &&
              data.title is string && data.title.size() <= 200 &&
              data.company is string && data.company.size() <= 200 &&
              data.type in ['full-time', 'part-time', 'contract'] &&
              data.commitment in ['remote', 'hybrid', 'on-site'] &&
-             data.recruiterId == request.auth.uid &&
              data.status in ['pending', 'approved', 'rejected', 'paused'];
     }
 
@@ -136,64 +135,32 @@ service cloud.firestore {
       allow update, delete: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
     }
 
-    // RECRUITER PROFILES COLLECTION
-    match /recruiterProfiles/{profileId} {
-      allow read: if isSignedIn();
-      allow create, update: if isEmailVerified() && isValidId(profileId) && profileId == request.auth.uid;
-      allow delete: if isEmailVerified() && (profileId == request.auth.uid || isAdmin());
-    }
+    // Recruiter profiles removed
 
     // JOBS COLLECTION
     match /jobs/{jobId} {
       allow read: if true;
-      allow create: if isEmailVerified() && isValidId(jobId) && isValidJob(incoming()) && (getUserRole() == 'recruiter' || isAdmin());
-      allow update: if isEmailVerified() && (existing().recruiterId == request.auth.uid || isAdmin()) && isValidJob(incoming()) && (
-        incoming().recruiterId == existing().recruiterId &&
-        (
-          isAdmin() ||
-          (
-            existing().status != 'approved' ? 
-            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'company', 'location', 'type', 'commitment', 'salaryMin', 'salaryMax', 'skillsRequired', 'status', 'updatedAt']) :
-            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
-          )
-        )
-      );
-      allow delete: if isEmailVerified() && (existing().recruiterId == request.auth.uid || isAdmin());
+      allow create: if isAdmin();
+      allow update: if isAdmin() && isValidJob(incoming());
+      allow delete: if isAdmin();
     }
 
     // APPLICATIONS COLLECTION
     match /applications/{applicationId} {
       allow read: if isSignedIn() && (
         resource.data.candidateId == request.auth.uid || 
-        get(/databases/$(database)/documents/jobs/$(resource.data.jobId)).data.recruiterId == request.auth.uid ||
         isAdmin()
       );
       allow create: if isEmailVerified() && isValidId(applicationId) && isValidApplication(incoming()) && (getUserRole() == 'candidate' || isAdmin());
       allow update: if isEmailVerified() && isValidApplication(incoming()) && (
         // Candidate updates: can only submit, withdraw or add details (resume/coverLetter)
         (existing().candidateId == request.auth.uid && incoming().status in ['applied', 'screening'] && incoming().diff(existing()).affectedKeys().hasOnly(['coverLetter', 'resumeUrl', 'resumeName', 'status', 'updatedAt'])) ||
-        // Recruiter updates: can shortlist/reject, add notes/feedback / interview questions
-        (get(/databases/$(database)/documents/jobs/$(existing().jobId)).data.recruiterId == request.auth.uid && 
-         incoming().candidateId == existing().candidateId && 
-         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'notes', 'feedback', 'tags', 'interviewQuestions', 'atsScore', 'matchScore', 'matchingDetails', 'updatedAt'])
-        ) ||
         isAdmin()
       );
       allow delete: if isAdmin();
     }
 
-    // MESSAGES COLLECTION
-    match /messages/{messageId} {
-      allow read: if isSignedIn() && (
-        resource.data.senderId == request.auth.uid || 
-        resource.data.receiverId == request.auth.uid || 
-        resource.data.chatId.matches('.*' + request.auth.uid + '.*') || 
-        isAdmin()
-      );
-      allow create: if isEmailVerified() && isValidId(messageId) && isValidMessage(incoming());
-      allow update: if isEmailVerified() && existing().receiverId == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['read']);
-      allow delete: if isAdmin();
-    }
+    // Messages collection removed (real-time messaging disabled)
 
     // NOTIFICATIONS COLLECTION
     match /notifications/{notificationId} {

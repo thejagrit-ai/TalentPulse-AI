@@ -1,4 +1,4 @@
-export type UserRole = "candidate" | "recruiter" | "admin";
+export type UserRole = "candidate" | "admin";
 
 export interface UserAccount {
   id: string;
@@ -6,7 +6,6 @@ export interface UserAccount {
   name: string;
   role: UserRole;
   suspended: boolean;
-  verifiedRecruiter?: boolean;
   createdAt: string;
 }
 
@@ -132,7 +131,7 @@ export interface JobListing {
   salaryMin: number;
   salaryMax: number;
   skillsRequired: string[];
-  recruiterId: string;
+  recruiterId?: string;
   status: "pending" | "approved" | "rejected" | "paused";
   createdAt: string;
   updatedAt?: string;

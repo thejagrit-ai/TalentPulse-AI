@@ -100,19 +100,6 @@ export async function updateUserSuspension(userId: string, suspended: boolean): 
 }
 
 /**
- * Verify Recruiter (Admin only)
- */
-export async function verifyRecruiterStatus(userId: string, verified: boolean): Promise<void> {
-  const path = `users/${userId}`;
-  try {
-    const docRef = doc(db, "users", userId);
-    await updateDoc(docRef, { verifiedRecruiter: verified });
-  } catch (error) {
-    handleFirestoreError(error, OperationType.UPDATE, path);
-  }
-}
-
-/**
  * Delete a user account record (Admin only)
  */
 export async function deleteUserAccount(userId: string): Promise<void> {
@@ -149,33 +136,6 @@ export async function saveCandidateProfile(profileId: string, profile: Omit<Cand
   const path = `profiles/${profileId}`;
   try {
     const docRef = doc(db, "profiles", profileId);
-    await setDoc(docRef, cleanUndefined(profile), { merge: true });
-  } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, path);
-  }
-}
-
-/**
- * Save recruiter professional profile
- */
-export async function getRecruiterProfile(userId: string): Promise<any | null> {
-  const path = "recruiterProfiles";
-  try {
-    const docRef = doc(db, "recruiterProfiles", userId);
-    const snap = await getDoc(docRef);
-    if (snap.exists()) {
-      return { id: snap.id, ...snap.data() };
-    }
-    return null;
-  } catch (error) {
-    handleFirestoreError(error, OperationType.GET, path);
-  }
-}
-
-export async function saveRecruiterProfile(userId: string, profile: any): Promise<void> {
-  const path = `recruiterProfiles/${userId}`;
-  try {
-    const docRef = doc(db, "recruiterProfiles", userId);
     await setDoc(docRef, cleanUndefined(profile), { merge: true });
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
@@ -323,38 +283,7 @@ export async function getApplicationsForCandidate(candidateId: string): Promise<
 /**
  * Real-time active chat message listner
  */
-export function listenToChatMessages(chatId: string, onUpdate: (messages: ChatMessage[]) => void, onError: (err: unknown) => void) {
-  const path = "messages";
-  const q = query(
-    collection(db, "messages"),
-    where("chatId", "==", chatId),
-    orderBy("createdAt", "asc")
-  );
-  return onSnapshot(
-    q,
-    sync => {
-      const msgs = sync.docs.map(d => ({ id: d.id, ...d.data() as any }) as ChatMessage);
-      onUpdate(msgs);
-    },
-    error => {
-      onError(error);
-      handleFirestoreError(error, OperationType.LIST, path);
-    }
-  );
-}
-
-/**
- * Send real-time chat message
- */
-export async function sendChatMessage(msg: Omit<ChatMessage, "id">): Promise<void> {
-  const path = "messages";
-  try {
-    const colRef = collection(db, "messages");
-    await addDoc(colRef, msg);
-  } catch (error) {
-    handleFirestoreError(error, OperationType.CREATE, path);
-  }
-}
+// Real-time messaging removed. Chat handled by AI Coach endpoints instead.
 
 /**
  * Add System notification

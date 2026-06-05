@@ -21,7 +21,7 @@ import {
 import { 
   getAllUsers, 
   updateUserSuspension, 
-  verifyRecruiterStatus, 
+  
   getJobs, 
   updateJob,
   deleteUserAccount,
@@ -78,16 +78,7 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
     }
   };
 
-  // Verify Recruiter Credentials
-  const handleToggleVerification = async (uid: string, currentStatus: boolean) => {
-    try {
-      await verifyRecruiterStatus(uid, !currentStatus);
-      setFeedback(`Recruiter ${uid} verification credentials toggled!`);
-      setTick(t => t + 1);
-    } catch (err) {
-      console.error(err);
-    }
-  };
+  // Recruiter verification removed (feature deprecated)
 
   const handleDeleteUser = async (uid: string) => {
     if (!confirm("Delete this account permanently?")) return;
@@ -125,7 +116,7 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
   // --- ADMIN METRICS ---
   const totalUserCount = users.length;
   const candidateCount = users.filter(u => u.role === "candidate").length;
-  const recruiterCount = users.filter(u => u.role === "recruiter").length;
+  const recruiterCount = 0;
   const adminCount = users.filter(u => u.role === "admin").length;
   const pendingJobsCount = jobs.filter(j => j.status === "pending").length;
   const activeJobsCount = jobs.filter(j => j.status === "approved").length;
@@ -174,10 +165,7 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
           <span className="text-[10px] font-mono text-slate-500 uppercase">Registered Candidates</span>
           <p className="text-2xl font-display font-bold text-slate-300 mt-1">{candidateCount}</p>
         </div>
-        <div className="bg-slate-900/60 p-4 border border-slate-850 rounded-2xl">
-          <span className="text-[10px] font-mono text-slate-500 uppercase">Registered Recruiters</span>
-          <p className="text-2xl font-display font-bold text-slate-300 mt-1">{recruiterCount}</p>
-        </div>
+        {/* Registered Recruiters metric removed */}
         <div className="bg-slate-900/60 p-4 border border-slate-850 rounded-2xl">
           <span className="text-[10px] font-mono text-slate-500 uppercase">Admin Accounts</span>
           <p className="text-2xl font-display font-bold text-red-400 mt-1">{adminCount}</p>
@@ -264,17 +252,6 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
                         )}
                       </td>
                       <td className="p-3 text-right space-x-1.5">
-                        {u.role === "recruiter" && (
-                          <button
-                            id={`btn-verify-recruiter-${u.id}`}
-                            onClick={() => handleToggleVerification(u.id, !!u.verifiedRecruiter)}
-                            className={`px-2 py-1 rounded text-[10px] font-semibold transition ${
-                              u.verifiedRecruiter ? "bg-emerald-500/20 text-emerald-400" : "bg-slate-950 text-slate-400 hover:text-white"
-                            }`}
-                          >
-                            {u.verifiedRecruiter ? "Verified ✓" : "Verify Recruiter"}
-                          </button>
-                        )}
                         <button
                           id={`btn-toggle-suspend-${u.id}`}
                           onClick={() => handleToggleSuspension(u.id, u.suspended)}

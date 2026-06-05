@@ -8,9 +8,8 @@
         "id": { "type": "string", "description": "Equal to the Auth User UID" },
         "email": { "type": "string", "format": "email", "description": "Email address of the user" },
         "name": { "type": "string", "description": "Display name" },
-        "role": { "type": "string", "enum": ["candidate", "recruiter", "admin"] },
+        "role": { "type": "string", "enum": ["candidate", "admin"] },
         "suspended": { "type": "boolean" },
-        "verifiedRecruiter": { "type": "boolean" },
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "email", "name", "role", "createdAt"]
@@ -81,23 +80,7 @@
       },
       "required": ["jobId", "candidateId", "status", "createdAt"]
     },
-    "Message": {
-      "title": "Chat Message",
-      "description": "A message between recruiter and candidate",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "chatId": { "type": "string" },
-        "senderId": { "type": "string" },
-        "receiverId": { "type": "string" },
-        "text": { "type": "string" },
-        "fileUrl": { "type": "string" },
-        "fileName": { "type": "string" },
-        "read": { "type": "boolean" },
-        "createdAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["chatId", "senderId", "receiverId", "text", "read", "createdAt"]
-    },
+    
     "Notification": {
       "title": "Notification",
       "description": "User notification alerts",
@@ -131,10 +114,7 @@
       "schema": { "$ref": "#/entities/Application" },
       "description": "Applications submitted to jobs"
     },
-    "/messages/{messageId}": {
-      "schema": { "$ref": "#/entities/Message" },
-      "description": "Chat communications between candidates and recruiters"
-    },
+    
     "/notifications/{notificationId}": {
       "schema": { "$ref": "#/entities/Notification" },
       "description": "User inbox notifications for real-time updates"

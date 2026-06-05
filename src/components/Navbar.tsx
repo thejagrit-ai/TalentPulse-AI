@@ -26,7 +26,6 @@ export default function Navbar({
   account, 
   activeView, 
   setActiveView,
-  onOpenChat
 }: NavbarProps) {
   const [notifications, setNotifications] = useState<SystemNotification[]>([]);
   const [showNotifications, setShowNotifications] = useState(false);
@@ -126,16 +125,7 @@ export default function Navbar({
           {user ? (
             <div className="flex items-center space-x-3">
               
-              {/* Chat action */}
-              <button
-                id="btn-chat-toggle"
-                onClick={onOpenChat}
-                className="relative p-2 text-slate-500 hover:text-indigo-600 hover:bg-slate-50 rounded-xl transition"
-                title="Real-time Chat Channels"
-              >
-                <MessageSquare className="w-5 h-5" />
-                <span className="absolute top-1 right-1 w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
-              </button>
+              {/* Real-time chat removed — AI Coach Chat is available inside the candidate workspace */}
 
               {/* Real-time Notification bell with drawer overlay */}
               <div className="relative">
@@ -210,9 +200,7 @@ export default function Navbar({
                     className="w-8 h-8 rounded-full border border-slate-200 bg-slate-50"
                     referrerPolicy="no-referrer"
                   />
-                  {account?.role === "recruiter" && (
-                    <span className="absolute -bottom-1 -right-1 w-4 h-4 bg-emerald-500 text-white rounded-full flex items-center justify-center text-[8px] font-mono font-bold" title="Verified Recruiter">R</span>
-                  )}
+                  {/* Recruiter badge removed */}
                 </div>
                 <button
                   id="btn-sign-out"

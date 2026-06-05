@@ -15,7 +15,6 @@ import { getUserAccount, saveUserAccount } from "./services/db";
 import { UserAccount } from "./types";
 import Navbar from "./components/Navbar";
 import CandidateDashboard from "./components/CandidateDashboard";
-import RecruiterDashboard from "./components/RecruiterDashboard";
 import AdminDashboard from "./components/AdminDashboard";
 import ChatPanel from "./components/ChatPanel";
 import AuthForm from "./components/AuthForm";
@@ -29,8 +28,8 @@ export default function App() {
   // Navigator channels (Default is home)
   const [activeView, setActiveView] = useState<"home" | "admin" | "auth">("home");
   const [authFormMode, setAuthFormMode] = useState<"login" | "signup">("login");
-  const [authFormRole, setAuthFormRole] = useState<"candidate" | "recruiter">("candidate");
-  const [showChat, setShowChat] = useState(false);
+  const [authFormRole] = useState<"candidate">("candidate");
+  
 
   // Fallback onboarding selection
   const [showRoleSelectModal, setShowRoleSelectModal] = useState(false);
@@ -136,7 +135,7 @@ export default function App() {
   }, []);
 
   // Set up the designated role
-  const handleOnboardRole = async (selectedRole: "candidate" | "recruiter") => {
+  const handleOnboardRole = async (selectedRole: "candidate") => {
     if (!user) return;
     setIsLoading(true);
 
@@ -146,7 +145,6 @@ export default function App() {
         name: user.displayName || user.email?.split("@")[0] || "Acquisition Partner",
         email: user.email || "partner@globalrecruitment.co",
         role: selectedRole,
-        ...(selectedRole === "recruiter" ? { verifiedRecruiter: false } : {}),
         suspended: false,
         createdAt: new Date().toISOString()
       };
@@ -154,7 +152,7 @@ export default function App() {
       await saveUserAccount(payload);
       setAccount(payload);
       setShowRoleSelectModal(false);
-      setOnboardingSuccess(`Onboarded successfully as ${selectedRole === "recruiter" ? "Recruiter" : "Candidate"}!`);
+      setOnboardingSuccess(`Onboarded successfully as Candidate!`);
     } catch (err) {
       console.error(err);
     } finally {
@@ -183,7 +181,6 @@ export default function App() {
         account={account} 
         activeView={activeView}
         setActiveView={(view) => navigateTo(view)}
-        onOpenChat={() => setShowChat(!showChat)}
       />
 
       {/* 2. Primary Views Router */}
@@ -239,9 +236,6 @@ export default function App() {
                 {account?.role === "candidate" && (
                   <CandidateDashboard user={user} />
                 )}
-                {account?.role === "recruiter" && (
-                  <RecruiterDashboard user={user} />
-                )}
               </>
             )}
           </div>
@@ -249,9 +243,7 @@ export default function App() {
       </main>
 
       {/* 3. collapsible Real-time floating Chat workspace overlay */}
-      {user && showChat && (
-        <ChatPanel user={user} onClose={() => setShowChat(false)} />
-      )}
+      {/* Real-time ChatPanel removed; use AI Coach inside Candidate dashboard */}
 
       {/* 4. Onboarding Prompt Role Select Modal Overlay if first sign-in */}
       {showRoleSelectModal && (
@@ -283,19 +275,7 @@ export default function App() {
                 </div>
               </button>
 
-              <button
-                id="btn-signup-role-recruiter"
-                onClick={() => handleOnboardRole("recruiter")}
-                className="p-4 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200 hover:border-emerald-300 text-left transition duration-150 flex items-center space-x-4"
-              >
-                <div className="p-2.5 bg-emerald-50 rounded-xl text-emerald-600 shrink-0">
-                  <Briefcase className="w-5 h-5 text-emerald-600" />
-                </div>
-                <div className="min-w-0">
-                  <span className="block font-bold text-slate-900 text-sm">I'm a Recruiter</span>
-                  <span className="block text-slate-500 text-[11px] mt-0.5 leading-normal">Post job openings, view applications, and find candidates.</span>
-                </div>
-              </button>
+              {/* Recruiter role removed — platform supports Candidates only now */}
             </div>
           </div>
         </div>
